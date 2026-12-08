@@ -1,0 +1,26 @@
+package cat.itacademy.s04.t02.n01.fruit_api_h2.services;
+
+import cat.itacademy.s04.t02.n01.fruit_api_h2.dto.request.FruitCreateRequest;
+import cat.itacademy.s04.t02.n01.fruit_api_h2.dto.response.FruitResponse;
+import cat.itacademy.s04.t02.n01.fruit_api_h2.mappers.FruitMapper;
+import cat.itacademy.s04.t02.n01.fruit_api_h2.model.Fruit;
+import cat.itacademy.s04.t02.n01.fruit_api_h2.repository.FruitRepository;
+import org.springframework.stereotype.Service;
+
+@Service
+public class FruitServiceImpl implements FruitService {
+
+    private final FruitMapper fruitMapper;
+    private final FruitRepository fruitRepository;
+
+    FruitServiceImpl(FruitMapper fruitMapper, FruitRepository fruitRepository) {
+        this.fruitMapper = fruitMapper;
+        this.fruitRepository = fruitRepository;
+    }
+
+    public FruitResponse saveFruit(FruitCreateRequest fruitCreateRequest) {
+        Fruit fruit = new Fruit(fruitCreateRequest.name(), fruitCreateRequest.weightInKilograms());
+        fruitRepository.save(fruit);
+        return fruitMapper.toResponse(fruit);
+    }
+}
