@@ -1,19 +1,49 @@
 package cat.itacademy.s04.t02.n01.fruit_api_h2.controllers;
 
+import cat.itacademy.s04.t02.n01.fruit_api_h2.dto.request.FruitCreateRequest;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.dto.response.FruitResponse;
+import cat.itacademy.s04.t02.n01.fruit_api_h2.hateoas_assembler.FruitModelAssembler;
+import cat.itacademy.s04.t02.n01.fruit_api_h2.services.FruitService;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.IanaLinkRelations;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
 
 @RestController
-@RequestMapping("/fruits")
+@RequestMapping("/api/fruits")
 public class FruitController {
 
-    @PostMapping("/")
-    public ResponseEntity<FruitResponse> post(@RequestBody FruitResponse value) {
-        return ResponseEntity.badRequest().build();
+    private final FruitService fruitService;
+    private final FruitModelAssembler fruitModelAssembler;
+
+    public FruitController(FruitService fruitService, FruitModelAssembler fruitModelAssembler) {
+        this.fruitService = fruitService;
+        this.fruitModelAssembler = fruitModelAssembler;
+    }
+
+    @PostMapping()
+    public ResponseEntity<EntityModel<FruitResponse>> post(@RequestBody FruitCreateRequest requestValue) {
+
+        FruitResponse response = fruitService.saveFruit(requestValue);
+
+        EntityModel<FruitResponse> model = fruitModelAssembler.toModel(response);
+
+        URI location = model.getRequiredLink(IanaLinkRelations.SELF).toUri();
+
+        return ResponseEntity.created(location).body(model);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<EntityModel<FruitResponse>> get(@PathVariable Long id) {
+        return null;
+    }
+
+    @GetMapping()
+    public ResponseEntity<CollectionModel<EntityModel<FruitResponse>>> getAllFruits() {
+        return null;
     }
 
 }

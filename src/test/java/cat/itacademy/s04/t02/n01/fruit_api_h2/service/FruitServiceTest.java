@@ -59,7 +59,6 @@ public class FruitServiceTest {
 
     @Test
     void saveFruit_shouldThrowWhenNameAlreadyExists() {
-        Fruit fruit = new Fruit("Apple", 10);
         FruitCreateRequest fruitCreateRequest = new FruitCreateRequest("Apple", 10);
 
         given(fruitRepository.existsByNameIgnoreCase("Apple"))
