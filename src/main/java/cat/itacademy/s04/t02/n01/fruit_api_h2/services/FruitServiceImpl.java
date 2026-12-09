@@ -2,6 +2,7 @@ package cat.itacademy.s04.t02.n01.fruit_api_h2.services;
 
 import cat.itacademy.s04.t02.n01.fruit_api_h2.dto.request.FruitCreateRequest;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.dto.response.FruitResponse;
+import cat.itacademy.s04.t02.n01.fruit_api_h2.exception.FruitAlreadyExists;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.mappers.FruitMapper;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.model.Fruit;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.repository.FruitRepository;
@@ -19,6 +20,12 @@ public class FruitServiceImpl implements FruitService {
     }
 
     public FruitResponse saveFruit(FruitCreateRequest fruitCreateRequest) {
+
+        if (fruitRepository.existsByNameIgnoreCase(fruitCreateRequest.name()))
+        {
+            throw new FruitAlreadyExists("Fruit with name: " + fruitCreateRequest.name() + " already exists");
+        }
+
         Fruit fruit = new Fruit(fruitCreateRequest.name(), fruitCreateRequest.weightInKilograms());
         fruitRepository.save(fruit);
         return fruitMapper.toResponse(fruit);
