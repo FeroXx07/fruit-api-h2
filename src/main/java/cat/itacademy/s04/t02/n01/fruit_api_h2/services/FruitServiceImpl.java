@@ -8,6 +8,8 @@ import cat.itacademy.s04.t02.n01.fruit_api_h2.model.Fruit;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.repository.FruitRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class FruitServiceImpl implements FruitService {
 
@@ -29,5 +31,14 @@ public class FruitServiceImpl implements FruitService {
         Fruit fruit = new Fruit(fruitCreateRequest.name(), fruitCreateRequest.weightInKilograms());
         fruitRepository.save(fruit);
         return fruitMapper.toResponse(fruit);
+    }
+
+    @Override
+    public List<FruitResponse> getFruits() {
+        return List.copyOf(fruitRepository
+                .findAll()
+                .stream()
+                .map(fruitMapper::toResponse)
+                .toList());
     }
 }

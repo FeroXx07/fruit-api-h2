@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/fruits")
@@ -43,7 +44,12 @@ public class FruitController {
 
     @GetMapping()
     public ResponseEntity<CollectionModel<EntityModel<FruitResponse>>> getAllFruits() {
-        return null;
+
+        List<FruitResponse> responseList = fruitService.getFruits();
+
+        CollectionModel<EntityModel<FruitResponse>> model = fruitModelAssembler.toCollectionModel(responseList);
+
+        return ResponseEntity.ok(model);
     }
 
 }

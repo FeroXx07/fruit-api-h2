@@ -18,6 +18,8 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.BDDAssertions.catchThrowable;
 import static org.assertj.core.api.BDDAssertions.then;
@@ -85,6 +87,32 @@ public class FruitServiceTest {
         Throwable thrownA = catchThrowable(() -> enactJakartaValidation(fruitCreateRequest));
         then(thrownA)
                 .isInstanceOf(ConstraintViolationException.class);
+    }
+
+    @Test
+    void getAllFruits_shouldCorrectlyReturnEmpty() {
+        Throwable thrown  = catchThrowable(() -> fruitService.getFruits());
+        assertThat(thrown).isNull();
+        assertThat(fruitService.getFruits()).isEmpty();
+    }
+
+    @Test
+    void getAllFruits_shouldCorrectlyReturnFruits() {
+        List<Fruit> mockFruitList = List.of(
+                new Fruit("Apple", 10),
+                new Fruit("Banana", 20),
+                new Fruit("Orange", 30)
+        );
+
+        given(fruitRepository.findAll()).willReturn(mockFruitList);
+
+        List<FruitResponse> result = fruitService.getFruits();
+        assertThat(result.size()).isEqualTo(mockFruitList.size());
+        for (int i = 0; i < result.size(); i++) {
+            assertThat(result.get(i).id()).isEqualTo(mockFruitList.get(i).getId());
+            assertThat(result.get(i).name()).isEqualTo(mockFruitList.get(i).getName());
+            assertThat(result.get(i).weightInKilograms()).isEqualTo(mockFruitList.get(i).getWeightInKilograms());
+        }
     }
 
     private <T> void enactJakartaValidation(T model) {
