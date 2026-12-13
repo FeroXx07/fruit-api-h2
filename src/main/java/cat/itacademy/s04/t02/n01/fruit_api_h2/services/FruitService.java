@@ -10,4 +10,6 @@ public interface FruitService {
     FruitResponse saveFruit(FruitCreateRequest fruit);
 
     List<FruitResponse> getFruits();
+
+    FruitResponse getFruit(Long id);
 }

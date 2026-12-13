@@ -39,7 +39,12 @@ public class FruitController {
 
     @GetMapping("/{id}")
     public ResponseEntity<EntityModel<FruitResponse>> get(@PathVariable Long id) {
-        return null;
+
+        FruitResponse response = fruitService.getFruit(id);
+
+        EntityModel<FruitResponse> model = fruitModelAssembler.toModel(response);
+
+        return ResponseEntity.ok(model);
     }
 
     @GetMapping()

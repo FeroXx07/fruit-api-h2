@@ -4,6 +4,7 @@ import cat.itacademy.s04.t02.n01.fruit_api_h2.BeanAnnotationValidator;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.dto.request.FruitCreateRequest;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.dto.response.FruitResponse;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.exception.FruitAlreadyExists;
+import cat.itacademy.s04.t02.n01.fruit_api_h2.exception.FruitNotFound;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.mappers.FruitMapper;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.model.Fruit;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.repository.FruitRepository;
@@ -19,6 +20,7 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.BDDAssertions.catchThrowable;
@@ -113,6 +115,26 @@ public class FruitServiceTest {
             assertThat(result.get(i).name()).isEqualTo(mockFruitList.get(i).getName());
             assertThat(result.get(i).weightInKilograms()).isEqualTo(mockFruitList.get(i).getWeightInKilograms());
         }
+    }
+
+    @Test
+    void getFruit_shouldReturnFruit() {
+        Fruit fruit = new Fruit("Apple", 10);
+
+        given(fruitRepository.findById(fruit.getId())).willReturn(Optional.of(fruit));
+
+        FruitResponse fruitResponse = fruitService.getFruit(fruit.getId());
+
+        assertThat(fruitResponse.id()).isEqualTo(fruit.getId());
+        assertThat(fruitResponse.name()).isEqualTo(fruit.getName());
+        assertThat(fruitResponse.weightInKilograms()).isEqualTo(fruit.getWeightInKilograms());
+    }
+
+    @Test
+    void getFruit_shouldThrowWhenNotFound() {
+        given(fruitRepository.findById(1L)).willReturn(Optional.empty());
+        Throwable thrown = catchThrowable(() -> fruitService.getFruit(1L));
+        assertThat(thrown).isInstanceOf(FruitNotFound.class);
     }
 
     private <T> void enactJakartaValidation(T model) {

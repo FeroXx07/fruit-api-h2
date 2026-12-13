@@ -2,6 +2,7 @@ package cat.itacademy.s04.t02.n01.fruit_api_h2.controllers;
 
 import cat.itacademy.s04.t02.n01.fruit_api_h2.dto.request.FruitCreateRequest;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.dto.response.FruitResponse;
+import cat.itacademy.s04.t02.n01.fruit_api_h2.exception.FruitNotFound;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.hateoas_assembler.FruitModelAssembler;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.model.Fruit;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.services.FruitService;
@@ -22,6 +23,7 @@ import java.util.List;
 import static cat.itacademy.s04.t02.n01.fruit_api_h2.utility.ResponseExtractor.extractResponse;
 import static cat.itacademy.s04.t02.n01.fruit_api_h2.utility.ResponseExtractor.extractResponseList;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.BDDAssertions.catchThrowable;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -41,16 +43,12 @@ public class FruitControllerTest {
     @MockitoBean
     private FruitService fruitService;
 
-    private FruitCreateRequest fruitCreateRequest;
-
-    @BeforeEach
-    void setUp() {
-        fruitCreateRequest = new FruitCreateRequest("Apple", 10);
-        given(fruitService.saveFruit(fruitCreateRequest)).willReturn(new FruitResponse(1L, "Apple", 10));
-    }
-
     @Test
     void givenCreateRequest_whenValid_thenReturnCreated() throws Exception {
+        FruitCreateRequest fruitCreateRequest = new FruitCreateRequest("Apple", 10);
+
+        given(fruitService.saveFruit(fruitCreateRequest)).willReturn(new FruitResponse(1L, "Apple", 10));
+
         ResultActions resultActions = mockMvc.perform(post("/api/fruits")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(fruitCreateRequest)))
@@ -58,17 +56,15 @@ public class FruitControllerTest {
 
         FruitResponse fruitResponse = extractResponse(resultActions, objectMapper, FruitResponse.class);
 
-        resultActions.andExpect(jsonPath("$.id").isNotEmpty())
-                .andExpect(jsonPath("$.name").value("Apple"))
-                .andExpect(jsonPath("$.weightInKilograms").value(10))
-                .andExpect(jsonPath("$._links.self.href")
-                        .value(Matchers.endsWith("/api/fruits/" + fruitResponse.id())))
-                .andExpect(jsonPath("$._links.collection.href")
-                        .value(Matchers.endsWith("/api/fruits")));
+        assertSingleResponse(resultActions, fruitResponse);
     }
 
     @Test
     void givenCreateRequest_whenInvalid_thenReturnBadRequest() throws Exception {
+        FruitCreateRequest fruitCreateRequest = new FruitCreateRequest("Apple", 10);
+
+        given(fruitService.saveFruit(fruitCreateRequest)).willReturn(new FruitResponse(1L, "Apple", 10));
+
         mockMvc.perform(post("/api/fruits")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new FruitCreateRequest("", -10))))
@@ -102,6 +98,36 @@ public class FruitControllerTest {
         given(fruitService.getFruits()).willReturn(List.of());
 
         ResultActions resultActions = mockMvc.perform(get("/api/fruits")).andExpect(status().isOk());
+
         resultActions.andExpect(jsonPath("$._embedded").doesNotExist());
+    }
+
+    @Test
+    void givenGetByIdRequest_whenExists_thenReturnFound() throws Exception {
+        FruitResponse toReturnResponse = new FruitResponse(1L, "Apple", 10);
+
+        given(fruitService.getFruit(1L)).willReturn(toReturnResponse);
+
+        ResultActions resultActions = mockMvc.perform(get("/api/fruits/1")).andExpect(status().isOk());
+
+        assertSingleResponse(resultActions, toReturnResponse);
+    }
+
+    @Test
+    void givenGetByIdRequest_whenNotExists_thenReturnNotFound() throws Exception {
+        given(fruitService.getFruit(1L)).willThrow(new FruitNotFound("Fruit Not Found"));
+        ResultActions resultActions = mockMvc.perform(get("/api/fruits/1")).andExpect(status().isNotFound());
+        Throwable thrown  = catchThrowable(() -> fruitService.getFruit(1L));
+        assertThat(thrown).isInstanceOf(FruitNotFound.class);
+    }
+
+    private void assertSingleResponse(ResultActions resultActions, FruitResponse fruitResponse) throws Exception {
+        resultActions.andExpect(jsonPath("$.id").isNotEmpty())
+                .andExpect(jsonPath("$.name").value(fruitResponse.name()))
+                .andExpect(jsonPath("$.weightInKilograms").value(fruitResponse.weightInKilograms()))
+                .andExpect(jsonPath("$._links.self.href")
+                        .value(Matchers.endsWith("/api/fruits/" + fruitResponse.id())))
+                .andExpect(jsonPath("$._links.collection.href")
+                        .value(Matchers.endsWith("/api/fruits")));
     }
 }
