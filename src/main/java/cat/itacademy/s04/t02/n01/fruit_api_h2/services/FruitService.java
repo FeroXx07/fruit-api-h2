@@ -16,4 +16,6 @@ public interface FruitService {
     Fruit getFruit(Long id);
 
     Fruit updateFruit(Long id, FruitPutRequest fruitPutRequest);
+
+    void deleteFruit(Long id);
 }

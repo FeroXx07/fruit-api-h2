@@ -145,6 +145,21 @@ public class FruitIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void givenDeleteRequest_whenValid_thenReturnNoContent() throws Exception {
+        FruitResponse postResponse = performPost("Apple", 10);
+
+        mockMvc.perform(delete("/api/fruits/" + postResponse.id()))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void givenDeleteRequest_whenNotExists_thenReturnNotFound() throws Exception {
+        ResultActions resultActions = mockMvc.perform(delete("/api/fruits/1")).andExpect(status().isNotFound());
+        ApiError apiError = extractResponse(resultActions, objectMapper, ApiError.class);
+        assertThat(apiError.message()).contains("FRUIT_NOT_FOUND");
+    }
+
     private FruitResponse performPost(String name, int weightInKilograms) throws Exception {
         ResultActions resultActions = mockMvc.perform(post("/api/fruits")
                         .contentType(MediaType.APPLICATION_JSON)

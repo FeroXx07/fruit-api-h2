@@ -72,4 +72,10 @@ public class FruitController {
         return ResponseEntity.ok(model);
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<EntityModel<FruitResponse>> delete(@PathVariable Long id) {
+        fruitService.deleteFruit(id);
+
+        return ResponseEntity.noContent().build();
+    }
 }

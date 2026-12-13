@@ -124,6 +124,13 @@ public class FruitServiceTest {
         assertThat(thrown).isInstanceOf(FruitNotFound.class);
     }
 
+    @Test
+    void deleteFruit_shouldThrowWhenNotFound() {
+        given(fruitRepository.existsById(1L)).willReturn(false);
+        Throwable thrown = catchThrowable(() -> fruitService.deleteFruit(1L));
+        assertThat(thrown).isInstanceOf(FruitNotFound.class);
+    }
+
 //    @Test
 //    void updateFruit_shouldThrowWhenInvalidPutRequest() {
 //        FruitPutRequest fruitPutRequestA = new FruitPutRequest("Apple", -10);

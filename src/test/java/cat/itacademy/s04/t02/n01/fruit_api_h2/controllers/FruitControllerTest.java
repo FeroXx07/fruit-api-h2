@@ -172,6 +172,4 @@ public class FruitControllerTest {
         toReturn.setId(id);
         return toReturn;
     }
-
-
 }
