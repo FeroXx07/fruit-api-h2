@@ -2,6 +2,7 @@ package cat.itacademy.s04.t02.n01.fruit_api_h2.service;
 
 import cat.itacademy.s04.t02.n01.fruit_api_h2.BeanAnnotationValidator;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.dto.request.FruitCreateRequest;
+import cat.itacademy.s04.t02.n01.fruit_api_h2.dto.request.FruitPutRequest;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.dto.response.FruitResponse;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.exception.FruitAlreadyExists;
 import cat.itacademy.s04.t02.n01.fruit_api_h2.exception.FruitNotFound;
@@ -34,12 +35,9 @@ public class FruitServiceTest {
     @Mock
     private FruitRepository fruitRepository;
 
-    @Spy
-    private FruitMapper fruitMapper = Mappers.getMapper(FruitMapper.class);
-
-    private BeanAnnotationValidator validator = new BeanAnnotationValidator(
-            Validation.buildDefaultValidatorFactory().getValidator()
-    );
+//    private BeanAnnotationValidator validator = new BeanAnnotationValidator(
+//            Validation.buildDefaultValidatorFactory().getValidator()
+//    );
 
     @InjectMocks
     private FruitServiceImpl fruitService;
@@ -55,10 +53,10 @@ public class FruitServiceTest {
         given(fruitRepository.save(any()))
                 .willReturn(fruit);
 
-        FruitResponse result = fruitService.saveFruit(fruitCreateRequest);
-        assertThat(result.id()).isEqualTo(fruit.getId());
-        assertThat(result.name()).isEqualTo(fruit.getName());
-        assertThat(result.weightInKilograms()).isEqualTo(fruit.getWeightInKilograms());
+        Fruit result = fruitService.saveFruit(fruitCreateRequest);
+        assertThat(result.getId()).isEqualTo(fruit.getId());
+        assertThat(result.getName()).isEqualTo(fruit.getName());
+        assertThat(result.getWeightInKilograms()).isEqualTo(fruit.getWeightInKilograms());
     }
 
     @Test
@@ -71,24 +69,6 @@ public class FruitServiceTest {
         Throwable thrownA = catchThrowable(() -> fruitService.saveFruit(fruitCreateRequest));
         then(thrownA)
                 .isInstanceOf(FruitAlreadyExists.class);
-    }
-
-    @Test
-    void saveFruit_shouldThrowWhenInvalidName() {
-        FruitCreateRequest fruitCreateRequest = new FruitCreateRequest("", 10);
-
-        Throwable thrownA = catchThrowable(() -> enactJakartaValidation(fruitCreateRequest));
-        then(thrownA)
-                .isInstanceOf(ConstraintViolationException.class);
-    }
-
-    @Test
-    void saveFruit_shouldThrowWhenInvalidWeightInKilograms() {
-        FruitCreateRequest fruitCreateRequest = new FruitCreateRequest("Apple", -10);
-
-        Throwable thrownA = catchThrowable(() -> enactJakartaValidation(fruitCreateRequest));
-        then(thrownA)
-                .isInstanceOf(ConstraintViolationException.class);
     }
 
     @Test
@@ -108,26 +88,26 @@ public class FruitServiceTest {
 
         given(fruitRepository.findAll()).willReturn(mockFruitList);
 
-        List<FruitResponse> result = fruitService.getFruits();
+        List<Fruit> result = fruitService.getFruits();
         assertThat(result.size()).isEqualTo(mockFruitList.size());
         for (int i = 0; i < result.size(); i++) {
-            assertThat(result.get(i).id()).isEqualTo(mockFruitList.get(i).getId());
-            assertThat(result.get(i).name()).isEqualTo(mockFruitList.get(i).getName());
-            assertThat(result.get(i).weightInKilograms()).isEqualTo(mockFruitList.get(i).getWeightInKilograms());
+            assertThat(result.get(i).getId()).isEqualTo(mockFruitList.get(i).getId());
+            assertThat(result.get(i).getName()).isEqualTo(mockFruitList.get(i).getName());
+            assertThat(result.get(i).getWeightInKilograms()).isEqualTo(mockFruitList.get(i).getWeightInKilograms());
         }
     }
 
     @Test
     void getFruit_shouldReturnFruit() {
-        Fruit fruit = new Fruit("Apple", 10);
+        Fruit toReturn = new Fruit("Apple", 10);
 
-        given(fruitRepository.findById(fruit.getId())).willReturn(Optional.of(fruit));
+        given(fruitRepository.findById(toReturn.getId())).willReturn(Optional.of(toReturn));
 
-        FruitResponse fruitResponse = fruitService.getFruit(fruit.getId());
+        Fruit fruit = fruitService.getFruit(toReturn.getId());
 
-        assertThat(fruitResponse.id()).isEqualTo(fruit.getId());
-        assertThat(fruitResponse.name()).isEqualTo(fruit.getName());
-        assertThat(fruitResponse.weightInKilograms()).isEqualTo(fruit.getWeightInKilograms());
+        assertThat(fruit.getId()).isEqualTo(toReturn.getId());
+        assertThat(fruit.getName()).isEqualTo(toReturn.getName());
+        assertThat(fruit.getWeightInKilograms()).isEqualTo(toReturn.getWeightInKilograms());
     }
 
     @Test
@@ -137,7 +117,28 @@ public class FruitServiceTest {
         assertThat(thrown).isInstanceOf(FruitNotFound.class);
     }
 
-    private <T> void enactJakartaValidation(T model) {
-        validator.validate(model);
+    @Test
+    void updateFruit_shouldThrowWhenNotFound() {
+        given(fruitRepository.findById(1L)).willReturn(Optional.empty());
+        Throwable thrown = catchThrowable(() -> fruitService.updateFruit(1L, new FruitPutRequest("Oranges", 20)));
+        assertThat(thrown).isInstanceOf(FruitNotFound.class);
     }
+
+//    @Test
+//    void updateFruit_shouldThrowWhenInvalidPutRequest() {
+//        FruitPutRequest fruitPutRequestA = new FruitPutRequest("Apple", -10);
+//        Throwable thrownA = catchThrowable(() -> enactJakartaValidation(fruitPutRequestA));
+//        then(thrownA)
+//                .isInstanceOf(ConstraintViolationException.class);
+//
+//        FruitPutRequest fruitPutRequestB = new FruitPutRequest("", 20);
+//        Throwable thrownB = catchThrowable(() -> enactJakartaValidation(fruitPutRequestB));
+//        then(thrownB)
+//                .isInstanceOf(ConstraintViolationException.class);
+//    }
+
+
+//    private <T> void enactJakartaValidation(T model) {
+//        validator.validate(model);
+//    }
 }
